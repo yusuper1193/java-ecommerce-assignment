@@ -17,7 +17,7 @@ public class UserOperation {
     private static volatile UserOperation instance;
 
     // Package-private so CustomerOperation uses the exact same file.
-    static final Path USER_FILE = Paths.get("data-sample", "users.csv");
+    static final Path USER_FILE = Paths.get("data-sample", "user.csv");
     private static final String CHARSET =
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private final SecureRandom random = new SecureRandom();
