@@ -163,15 +163,8 @@ public class ProductOperation {
             counts.merge(p.getProductCategory(), 1, Integer::sum);
         }
 
-        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
-        counts.entrySet().stream()
-                .sorted((a, b) -> b.getValue().compareTo(a.getValue())) // descending
-                .forEach(e -> dataset.addValue(e.getValue(), "Products", e.getKey()));
-
-        JFreeChart chart = ChartFactory.createBarChart(
-                "Number of Products per Category", "Category", "Number of Products",
-                dataset, PlotOrientation.VERTICAL, false, true, false);
-        saveChart(chart, "generateCategoryFigure.png", 900, 600);
+        drawBarChart("Number of Products per Category", "Category", "Number of Products",
+            counts, true, "generateCategoryFigure.png", 900, 600);
     }
 
     /**
@@ -189,14 +182,12 @@ public class ProductOperation {
             else high++;
         }
 
-        DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
-        dataset.setValue("Discount < 30", low);
-        dataset.setValue("30 <= Discount <= 60", mid);
-        dataset.setValue("Discount > 60", high);
-
-        JFreeChart chart = ChartFactory.createPieChart(
-                "Proportion of Products by Discount", dataset, true, true, false);
-        saveChart(chart, "generateDiscountFigure.png", 800, 600);
+        Map<String, Number> values = new LinkedHashMap<>();
+        values.put("Discount < 30", low);
+        values.put("30 <= Discount <= 60", mid);
+        values.put("Discount > 60", high);
+        drawPieChart("Proportion of Products by Discount", values,
+            "generateDiscountFigure.png", 800, 600);
     }
 
     /**
@@ -210,15 +201,8 @@ public class ProductOperation {
             sums.merge(p.getProductCategory(), (long) p.getProductLikesCount(), Long::sum);
         }
 
-        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
-        sums.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue()) // ascending
-                .forEach(e -> dataset.addValue(e.getValue(), "Likes", e.getKey()));
-
-        JFreeChart chart = ChartFactory.createBarChart(
-                "Total Likes Count per Category", "Category", "Likes Count",
-                dataset, PlotOrientation.VERTICAL, false, true, false);
-        saveChart(chart, "generateLikesCountFigure.png", 900, 600);
+        drawBarChart("Total Likes Count per Category", "Category", "Likes Count",
+            sums, false, "generateLikesCountFigure.png", 900, 600);
     }
 
     /**
