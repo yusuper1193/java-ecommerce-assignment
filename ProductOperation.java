@@ -241,6 +241,33 @@ public class ProductOperation {
         }
     }
 
+    private void drawBarChart(String title, String categoryAxisLabel, String valueAxisLabel,
+                              Map<String, ? extends Number> values, boolean descending,
+                              String fileName, int width, int height) {
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        values.entrySet().stream()
+                .sorted((a, b) -> descending
+                        ? Double.compare(b.getValue().doubleValue(), a.getValue().doubleValue())
+                        : Double.compare(a.getValue().doubleValue(), b.getValue().doubleValue()))
+                .forEach(entry -> dataset.addValue(entry.getValue(), "Products", entry.getKey()));
+
+        JFreeChart chart = ChartFactory.createBarChart(
+                title, categoryAxisLabel, valueAxisLabel, dataset,
+                PlotOrientation.VERTICAL, false, true, false);
+        saveChart(chart, fileName, width, height);
+    }
+
+    private void drawPieChart(String title, Map<String, ? extends Number> values,
+                              String fileName, int width, int height) {
+        DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
+        for (Map.Entry<String, ? extends Number> entry : values.entrySet()) {
+            dataset.setValue(entry.getKey(), entry.getValue());
+        }
+
+        JFreeChart chart = ChartFactory.createPieChart(title, dataset, true, true, false);
+        saveChart(chart, fileName, width, height);
+    }
+
     /** Reads every product line from data/products.txt. */
     private List<Product> readAllProducts() {
         List<Product> products = new ArrayList<>();
