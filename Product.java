@@ -64,6 +64,25 @@ public class Product {
         return id;
     }
 
+    /**
+     * Clears the registry of used IDs. ProductOperation calls this before reloading
+     * products from data/products.txt so the same IDs can be re-created.
+     */
+    public static void clearRegisteredIds() {
+        usedIds.clear();
+        nextIdNumber = 1;
+    }
+
+    //getters
+    public String getProductID() { return productID; }
+    public String getProductModel() { return productModel; }
+    public String getProductCategory() { return productCategory; }
+    public String getProductName() { return productName; }
+    public double getProductCurrentPrice() { return productCurrentPrice; }
+    public double getProductRawPrice() { return productRawPrice; }
+    public double getProductDiscount() { return productDiscount; }
+    public int getProductLikesCount() { return productLikesCount; }
+
     //methods
     /**
      * Returns the product information as a formatted string.
