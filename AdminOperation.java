@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  */
 public class AdminOperation {
 
-    private static final Path USER_FILE = Paths.get("data", "users.txt");
+    private static final Path USER_FILE = Paths.get("data-sample", "users.csv");
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("dd-MM-yyyy_HH:mm:ss");
 
