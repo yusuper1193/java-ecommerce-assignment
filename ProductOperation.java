@@ -30,9 +30,9 @@ public class ProductOperation {
     // ---------- Singleton ----------
     private static volatile ProductOperation instance;
 
-    private static final String DATA_DIR = "data";
-    private static final String PRODUCT_INPUT_DIR = "data/product"; // raw CSV files
-    private static final String PRODUCT_FILE = "data/products.txt";
+    private static final String DATA_DIR = "data-sample";
+    private static final String PRODUCT_INPUT_DIR = "data-sample/product"; // raw CSV files
+    private static final String PRODUCT_FILE = "data-sample/product.csv";
     private static final String FIGURE_DIR = "data/figure";
     private static final int PAGE_SIZE = 10;
 
