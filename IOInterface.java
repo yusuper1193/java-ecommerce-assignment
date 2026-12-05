@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -10,6 +11,8 @@ import java.util.Scanner;
 public class IOInterface {
 
     private static final int PAGE_SIZE = 10;
+    private static final String MENU_LINE = "==============================";
+    private static final String TABLE_LINE = "-".repeat(87);
 
     private static IOInterface instance;
 
@@ -66,12 +69,11 @@ public class IOInterface {
      */
     public void mainMenu() {
         while (!inputClosed) {
-            printMessage("");
-            printMessage("===== Main Menu =====");
-            printMessage("(1) Login");
-            printMessage("(2) Register");
-            printMessage("(3) Quit");
-            String[] in = getUserInput("Please choose an option: ", 1);
+            printMenu("E-Commerce System",
+                    "1. Login",
+                    "2. Register",
+                    "3. Quit");
+            String[] in = getUserInput("Enter your choice: ", 1);
 
             switch (in[0]) {
                 case "1":
@@ -85,7 +87,7 @@ public class IOInterface {
                     return;
                 default:
                     if (!inputClosed) {
-                        printErrorMessage("IOInterface.mainMenu", "Invalid option. Please enter 1, 2 or 3.");
+                        printErrorMessage("IOInterface.mainMenu", "Invalid choice. Please enter 1, 2 or 3.");
                     }
             }
         }
@@ -104,17 +106,16 @@ public class IOInterface {
      */
     public void adminMenu() {
         while (!inputClosed) {
-            printMessage("");
-            printMessage("===== Admin Menu =====");
-            printMessage("(1) Show products");
-            printMessage("(2) Add customers");
-            printMessage("(3) Show customers");
-            printMessage("(4) Show orders (\"4\" or \"4 customer_id\")");
-            printMessage("(5) Generate test data");
-            printMessage("(6) Generate all statistical figures");
-            printMessage("(7) Delete all data");
-            printMessage("(8) Logout");
-            String[] in = getUserInput("Please choose an option: ", 2);
+            printMenu("Admin Menu",
+                    "1. Show products",
+                    "2. Add customers",
+                    "3. Show customers",
+                    "4. Show orders",
+                    "5. Generate test data",
+                    "6. Generate all statistical figures",
+                    "7. Delete all data",
+                    "8. Logout");
+            String[] in = getUserInput("Enter your choice: ", 2);
 
             switch (in[0]) {
                 case "1":
@@ -133,7 +134,7 @@ public class IOInterface {
                     });
                     break;
                 case "4": {
-                    String customerId = in[1].isEmpty() ? getUserInput("Enter the customer id: ", 1)[0] : in[1];
+                    String customerId = in[1].isEmpty() ? getUserInput("Enter customer id: ", 1)[0] : in[1];
                     if (customerId.isEmpty()) {
                         if (!inputClosed) {
                             printErrorMessage("IOInterface.adminMenu", "Customer id is required.");
@@ -183,7 +184,7 @@ public class IOInterface {
                     return;
                 default:
                     if (!inputClosed) {
-                        printErrorMessage("IOInterface.adminMenu", "Invalid option. Please enter 1 to 8.");
+                        printErrorMessage("IOInterface.adminMenu", "Invalid choice. Please enter 1 to 8.");
                     }
             }
         }
@@ -206,19 +207,18 @@ public class IOInterface {
         Customer customer = (Customer) currentUser;
 
         while (!inputClosed) {
-            printMessage("");
-            printMessage("===== Customer Menu =====");
-            printMessage("(1) Show profile");
-            printMessage("(2) Update profile");
-            printMessage("(3) Show products (\"3\" or \"3 keyword\")");
-            printMessage("(4) Show history orders");
-            printMessage("(5) Generate all consumption figures");
-            printMessage("(6) Logout");
-            String[] in = getUserInput("Please choose an option: ", 2);
+            printMenu("Customer Menu",
+                    "1. Show profile",
+                    "2. Update profile",
+                    "3. Show products",
+                    "4. Show history orders",
+                    "5. Generate all consumption figures",
+                    "6. Logout");
+            String[] in = getUserInput("Enter your choice: ", 2);
 
             switch (in[0]) {
                 case "1":
-                    printObject(customer);
+                    printProfile(customer);
                     break;
                 case "2":
                     updateProfileFlow(customer);
@@ -226,13 +226,13 @@ public class IOInterface {
                 case "3": {
                     String keyword = in[1];
                     if (keyword.isEmpty()) {
-                        browse("Product", page -> {
+                        browseProducts(page -> {
                             ProductListResult r = ProductOperation.getInstance().getProductList(page);
                             return new PageData(r.getProducts(), r.getCurrentPage(), r.getTotalPages());
-                        });
+                        }, customer);
                     } else {
                         List<Product> matches = ProductOperation.getInstance().getProductListByKeyword(keyword);
-                        browse("Product", page -> slice(matches, page));
+                        browseProducts(page -> slice(matches, page), customer);
                     }
                     break;
                 }
@@ -252,7 +252,7 @@ public class IOInterface {
                     return;
                 default:
                     if (!inputClosed) {
-                        printErrorMessage("IOInterface.customerMenu", "Invalid option. Please enter 1 to 6.");
+                        printErrorMessage("IOInterface.customerMenu", "Invalid choice. Please enter 1 to 6.");
                     }
             }
         }
@@ -270,16 +270,29 @@ public class IOInterface {
     public void showList(String userRole, String listType, List<?> objectList,
                          int pageNumber, int totalPages) {
         printMessage("");
-        printMessage("----- " + listType + " list (" + userRole + ") -----");
-        printMessage("Page " + pageNumber + " of " + totalPages);
+        printMessage("----- " + listType + " list -----");
+        printMessage("Page " + pageNumber + " of " + Math.max(totalPages, 1));
 
         if (objectList == null || objectList.isEmpty()) {
             printMessage("(no records)");
             return;
         }
         int start = Math.max(pageNumber - 1, 0) * PAGE_SIZE;
+        switch (listType) {
+            case "Product":
+                printProductTable(objectList, start);
+                return;
+            case "Customer":
+                printCustomerTable(objectList, start);
+                return;
+            case "Order":
+                printOrderTable(objectList, start);
+                return;
+            default:
+                break;
+        }
         for (int i = 0; i < objectList.size(); i++) {
-            printMessage(String.format("%4d. %s", start + i + 1, objectList.get(i)));
+            printMessage(String.format("%d. %s", start + i + 1, objectList.get(i)));
         }
     }
 
@@ -289,7 +302,7 @@ public class IOInterface {
      * @param errorMessage The error message
      */
     public void printErrorMessage(String errorSource, String errorMessage) {
-        System.out.println("[Error] " + errorSource + ": " + errorMessage);
+        System.out.println("Error (" + errorSource + "): " + errorMessage);
     }
 
     /**
@@ -310,11 +323,21 @@ public class IOInterface {
 
     // ---------------------------------------------------------------- helpers
 
+    /** Prints a menu box in the style of the E-Commerce System screen. */
+    private void printMenu(String title, String... options) {
+        printMessage("");
+        printMessage("====== " + title + " ======");
+        for (String option : options) {
+            printMessage(option);
+        }
+        printMessage(MENU_LINE);
+    }
+
     private void loginFlow() {
-        String[] in = getUserInput("Enter your username and password (separated by a space): ", 2);
+        String[] in = getUserInput("Enter username and password: ", 2);
         if (in[0].isEmpty() || in[1].isEmpty()) {
             if (!inputClosed) {
-                printErrorMessage("IOInterface.login", "Both username and password are required.");
+                printErrorMessage("IOInterface.login", "Username and password are both required.");
             }
             return;
         }
@@ -326,6 +349,7 @@ public class IOInterface {
         }
 
         currentUser = user;
+        printMessage("");
         printMessage("Login successful. Welcome, " + user.getUserName() + "!");
         if (user instanceof Admin) {
             adminMenu();
@@ -338,16 +362,18 @@ public class IOInterface {
     /** Registers a new customer (used by Register in the main menu and Add customers in the admin menu). */
     private void registerFlow() {
         String[] in = getUserInput(
-                "Enter username, password, email and mobile (separated by spaces): ", 4);
+                "Enter username, password, email and mobile: ", 4);
         String name = in[0], password = in[1], email = in[2], mobile = in[3];
         String source = "IOInterface.register";
+
+        if (inputClosed) {
+            return;
+        }
 
         UserOperation userOp = UserOperation.getInstance();
         CustomerOperation customerOp = CustomerOperation.getInstance();
 
-        if (inputClosed) {
-            return;
-        } else if (!userOp.validateUsername(name)) {
+        if (!userOp.validateUsername(name)) {
             printErrorMessage(source, "Username must be at least 5 characters, letters or underscores only.");
         } else if (userOp.checkUsernameExist(name)) {
             printErrorMessage(source, "This username already exists.");
@@ -366,10 +392,10 @@ public class IOInterface {
 
     private void updateProfileFlow(Customer customer) {
         printMessage("Attributes you can update: user_name, user_password, user_email, user_mobile");
-        String[] in = getUserInput("Enter the attribute name and the new value (separated by a space): ", 2);
+        String[] in = getUserInput("Enter attribute name and new value: ", 2);
         if (in[0].isEmpty() || in[1].isEmpty()) {
             if (!inputClosed) {
-                printErrorMessage("IOInterface.updateProfile", "Both the attribute name and the new value are required.");
+                printErrorMessage("IOInterface.updateProfile", "Attribute name and new value are both required.");
             }
             return;
         }
@@ -412,7 +438,7 @@ public class IOInterface {
             }
 
             String[] in = getUserInput(
-                    "Enter a page number (1-" + data.total + ") or press Enter to go back: ", 1);
+                    "Enter page number (1-" + data.total + "), or press Enter to go back: ", 1);
             if (in[0].isEmpty()) {
                 return;
             }
@@ -426,6 +452,130 @@ public class IOInterface {
             } catch (NumberFormatException e) {
                 printErrorMessage("IOInterface.browse", "Please enter a valid page number.");
             }
+        }
+    }
+
+    /** Prints products as a table: No., ID, model, category, name and price. */
+    private void printProductTable(List<?> objectList, int start) {
+        printMessage(String.format("%-4s %-6s %-14s %-12s %-36s %10s",
+                "No.", "ID", "Model", "Category", "Name", "Price"));
+        printMessage(TABLE_LINE);
+        for (int i = 0; i < objectList.size(); i++) {
+            if (!(objectList.get(i) instanceof Product)) {
+                continue;
+            }
+            Product p = (Product) objectList.get(i);
+            printMessage(String.format(Locale.US, "%-4d %-6s %-14s %-12s %-36.36s %10.2f",
+                    start + i + 1, p.getProductID(), p.getProductModel(),
+                    p.getProductCategory(), p.getProductName(), p.getProductCurrentPrice()));
+        }
+        printMessage(TABLE_LINE);
+    }
+
+    /** Prints the customer's own profile as labeled lines (no JSON quotes). */
+    private void printProfile(Customer c) {
+        printMessage("");
+        printMessage("----- My profile -----");
+        printMessage("ID           : " + c.getUserId());
+        printMessage("Username     : " + c.getUserName());
+        printMessage("Email        : " + c.getUserEmail());
+        printMessage("Mobile       : " + c.getUserMobile());
+        printMessage("Registered   : " + c.getUserRegisterTime());
+        printMessage("Password     : ********");
+        printMessage("-----------------------");
+    }
+
+    /** Prints customers as a table: No., ID, username, email, mobile and register time. */
+    private void printCustomerTable(List<?> objectList, int start) {
+        printMessage(String.format("%-4s %-13s %-18s %-30s %-12s %-19s",
+                "No.", "ID", "Username", "Email", "Mobile", "Registered"));
+        printMessage(TABLE_LINE);
+        for (int i = 0; i < objectList.size(); i++) {
+            if (!(objectList.get(i) instanceof Customer)) {
+                continue;
+            }
+            Customer c = (Customer) objectList.get(i);
+            printMessage(String.format("%-4d %-13s %-18.18s %-30.30s %-12s %-19s",
+                    start + i + 1, c.getUserId(), c.getUserName(), c.getUserEmail(),
+                    c.getUserMobile(), c.getUserRegisterTime()));
+        }
+        printMessage(TABLE_LINE);
+    }
+
+    /** Prints orders as a table: No., order ID, customer ID, product ID and order time. */
+    private void printOrderTable(List<?> objectList, int start) {
+        printMessage(String.format("%-4s %-9s %-13s %-9s %-19s",
+                "No.", "Order ID", "Customer ID", "Product", "Order time"));
+        printMessage(TABLE_LINE);
+        for (int i = 0; i < objectList.size(); i++) {
+            if (!(objectList.get(i) instanceof Order)) {
+                continue;
+            }
+            Order o = (Order) objectList.get(i);
+            printMessage(String.format("%-4d %-9s %-13s %-9s %-19s",
+                    start + i + 1, o.getOrderID(), o.getUserID(), o.getProductID(), o.getOrderTime()));
+        }
+        printMessage(TABLE_LINE);
+    }
+
+    /**
+     * Shows products page by page for a customer. The customer can type a page
+     * number, a product ID (for example p001) to buy it, or press Enter to go back.
+     */
+    private void browseProducts(PageFetcher fetcher, Customer customer) {
+        int page = 1;
+        while (true) {
+            PageData data = fetcher.fetch(page);
+            showList(customer.getUserRole(), "Product", data.items, data.page, data.total);
+            String[] in = getUserInput("Enter page number (1-" + Math.max(data.total, 1)
+                    + "), product ID to buy (e.g. p001), or press Enter to go back: ", 1);
+            if (in[0].isEmpty()) {
+                return;
+            }
+            if (in[0].matches("(?i)p\\d+")) {
+                buyProduct(customer, in[0].toLowerCase());
+                continue;
+            }
+            try {
+                int wanted = Integer.parseInt(in[0]);
+                if (wanted < 1 || wanted > data.total) {
+                    printErrorMessage("IOInterface.browseProducts",
+                            "Page number must be between 1 and " + data.total + ".");
+                } else {
+                    page = wanted;
+                }
+            } catch (NumberFormatException e) {
+                printErrorMessage("IOInterface.browseProducts",
+                        "Enter a page number, a product ID such as p001, or press Enter.");
+            }
+        }
+    }
+
+    /** Asks for confirmation, then places an order for the customer. */
+    private void buyProduct(Customer customer, String productId) {
+        String source = "IOInterface.buyProduct";
+        Product product = ProductOperation.getInstance().getProductById(productId);
+        if (product == null) {
+            printErrorMessage(source, "No product has the ID " + productId + ".");
+            return;
+        }
+
+        String[] confirm = getUserInput(String.format(Locale.US,
+                "Buy %s for $%.2f? Type 'yes' to confirm: ",
+                product.getProductName(), product.getProductCurrentPrice()), 1);
+        if (inputClosed) {
+            return;
+        }
+        if (!"yes".equalsIgnoreCase(confirm[0])) {
+            printMessage("Purchase cancelled.");
+            return;
+        }
+
+        if (OrderOperation.getInstance().createAnOrder(customer.getUserId(), productId, null)) {
+            printMessage("Order placed successfully: " + product.getProductName() + ".");
+            printMessage("Use \"Show history orders\" to see your orders.");
+        } else {
+            printErrorMessage(source, "The order could not be saved. Please try again.");
         }
     }
 

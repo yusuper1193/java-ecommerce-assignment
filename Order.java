@@ -54,6 +54,12 @@ public class Order {
         return id;
     }
 
+    // getters
+    public String getOrderID() { return orderID; }
+    public String getUserID() { return userID; }
+    public String getProductID() { return productID; }
+    public String getOrderTime() { return orderTime; }
+
     //methods
     /**
      * Returns the order information as a formatted string.
