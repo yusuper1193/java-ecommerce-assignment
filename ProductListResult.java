@@ -9,7 +9,7 @@ public class ProductListResult {
         this.products = products;
         this.currentPage = currentPage;
         this.totalPages = totalPages;
-    }//jkjh
+    }
 
     public List<Product> getProducts() { return products; }
     public int getCurrentPage() { return currentPage; }
