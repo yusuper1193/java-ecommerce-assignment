@@ -18,17 +18,6 @@ public class Product {
     private int productLikesCount; //each object has its own count
 
     //constructor
-    /**
-     * Constructs a product object.
-     * @param productID Product ID (must be unique)
-     * @param productModel Product model
-     * @param productCategory Product category
-     * @param productName Product name
-     * @param productCurrentPrice Current price of the product
-     * @param productRawPrice Original price of the product
-     * @param productDiscount Discount percentage
-     * @param productLikesCount Number of likes
-     */
     public Product(String productID, String productModel, String productCategory, String productName,
                    double productCurrentPrice, double productRawPrice, double productDiscount,
                    int productLikesCount) {
